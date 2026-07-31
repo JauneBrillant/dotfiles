@@ -40,3 +40,4 @@ if [ -f "$HOME/.ghcup/env" ]; then
   . "$HOME/.ghcup/env"
 fi
 export PATH="$HOME/.ghcup/hls/2.9.0.1/bin:$PATH"
+export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
