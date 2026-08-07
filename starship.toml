@@ -1,0 +1,40 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# 色は 16 進で固定せず ANSI の色名で指定する。端末のパレットを参照するので、
+# WezTerm の color_scheme を変えればプロンプトも自動で追従する。
+#
+# format に並べたモジュールしか評価されないため、git_status や cmd_duration、
+# 言語バージョンは disabled を書かなくても動かない。
+
+add_newline = true
+format = """$username$hostname$directory$git_branch$line_break$character"""
+
+# root のとき、または SSH 接続中だけ表示される
+[username]
+style_user = "yellow bold"
+style_root = "red bold"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = true
+style = "yellow"
+format = "[@$hostname]($style) "
+
+[directory]
+truncate_to_repo = true
+truncation_length = 0
+style = "blue bold"
+format = "[$path]($style) "
+
+[git_branch]
+style = "purple"
+format = "[$branch]($style) "
+
+# 成功と失敗を色だけでなく形でも区別する。どちらも表示幅は 1 セル
+#
+# $ は starship の書式で変数の始まりとして扱われるため \$ と書く必要がある。
+# さらに TOML の基本文字列（"）では \$ が不正なエスケープになるので、
+# リテラル文字列（'）で囲んでバックスラッシュをそのまま starship に渡す。
+[character]
+success_symbol = '[\$](green bold)'
+error_symbol = "[✗](red bold)"
