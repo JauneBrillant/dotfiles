@@ -6,8 +6,10 @@ vim.o.fillchars = "eob: "
 vim.o.swapfile = false
 vim.o.clipboard = "unnamedplus"
 
-vim.o.signcolumn = "yes:2"
-vim.o.laststatus = 0
+vim.o.number = true
+vim.o.signcolumn = "no"
+vim.o.statuscolumn = "%=%l  "
+vim.o.laststatus = 3
 vim.o.cmdheight = 0
 
 vim.o.expandtab = true
@@ -15,12 +17,26 @@ vim.o.shiftwidth = 4
 vim.o.tabstop = 4
 vim.o.softtabstop = 4
 
-vim.o.scrolloff = 10
-vim.o.sidescrolloff = 10
+vim.o.scrolloff = 999
+vim.o.sidescrolloff = 999
+
+vim.o.autocomplete = true
+vim.opt.complete:append("o")
+vim.o.completeopt = "menuone,popup,noselect"
+vim.o.pumheight = 5
+vim.o.pummaxwidth = 30
+
+vim.keymap.set("i", "<Tab>", function()
+    if vim.fn.pumvisible() == 0 then
+        return "<Tab>"
+    end
+    -- nothing highlighted yet (default with noselect) -> select first match, then confirm
+    return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+end, { expr = true, silent = true, desc = "Confirm completion" })
 
 -- Plugins
 vim.pack.add({
-    { src = "https://github.com/sainnhe/everforest" },
+    { src = "https://github.com/everviolet/nvim",                name = "evergarden" },
     { src = "https://github.com/neovim/nvim-lspconfig" },
     { src = "https://github.com/nvim-treesitter/nvim-treesitter" },
     { src = "https://github.com/stevearc/oil.nvim" },
@@ -31,16 +47,17 @@ vim.pack.add({
 require("vim._core.ui2").enable({})
 
 -- Color
-vim.g.everforest_background = "medium"
-vim.cmd("colorscheme everforest")
+require("evergarden").setup({
+    theme = { variant = "fall" },
+    editor = { transparent_background = true },
+})
+vim.cmd("colorscheme evergarden")
 
 -- Git Sign
-require("mini.diff").setup({
-    view = {
-        style = "sign",
-        signs = { add = "┃", change = "┃", delete = "▁" },
-    },
-})
+require("mini.diff").setup()
+vim.keymap.set("n", "<leader>s", function()
+    require("mini.diff").toggle(0)
+end, { desc = "Toggle diff highlight" })
 
 -- Oil
 require("oil").setup()
@@ -49,7 +66,6 @@ vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
 -- Treesitter
 local treesitter_langs = { "zig", "rust", "c", "typescript" }
 require("nvim-treesitter").install(treesitter_langs)
-
 local treesitter_group = vim.api.nvim_create_augroup("MyTreesitter", { clear = true })
 vim.api.nvim_create_autocmd("FileType", {
     group = treesitter_group,
@@ -64,7 +80,11 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.lsp.enable({ "lua_ls", "rust_analyzer", "zls" })
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)
+        vim.lsp.completion.enable(true, args.data.client_id, args.buf)
         vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = args.buf, desc = "Go to definition" })
+        vim.keymap.set("n", "<leader>h", function()
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = args.buf }), { bufnr = args.buf })
+        end, { buffer = args.buf, desc = "Toggle inlay hints" })
     end,
 })
 
@@ -76,14 +96,6 @@ vim.diagnostic.config({
             return i == total and "▸" or ""
         end,
         source = "if_many",
-    },
-    signs = {
-        text = {
-            [vim.diagnostic.severity.ERROR] = "x",
-            [vim.diagnostic.severity.WARN] = "!",
-            [vim.diagnostic.severity.INFO] = "i",
-            [vim.diagnostic.severity.HINT] = "*",
-        },
     },
     severity_sort = true,
 })
@@ -97,3 +109,27 @@ vim.api.nvim_create_autocmd("BufWritePre", {
         end
     end,
 })
+
+-- IME: drop back to ASCII whenever nvim takes focus (Carbon TIS via LuaJIT FFI)
+-- local ok, carbon = pcall(function()
+--     local ffi = require("ffi")
+--     pcall(ffi.cdef, [[
+--         typedef void* TISInputSourceRef;
+--         TISInputSourceRef TISCopyCurrentASCIICapableKeyboardInputSource(void);
+--         int TISSelectInputSource(TISInputSourceRef);
+--         void CFRelease(void*);
+--     ]])
+--     return ffi.load("/System/Library/Frameworks/Carbon.framework/Carbon")
+-- end)
+-- if ok then
+--     vim.api.nvim_create_autocmd({ "FocusGained", "InsertLeave" }, {
+--         group = vim.api.nvim_create_augroup("MyIme", { clear = true }),
+--         callback = function()
+--             local src = carbon.TISCopyCurrentASCIICapableKeyboardInputSource()
+--             if src ~= nil then
+--                 carbon.TISSelectInputSource(src)
+--                 carbon.CFRelease(src)
+--             end
+--         end,
+--     })
+-- end

@@ -1,0 +1,45 @@
+# Font
+font-size = 16
+
+# Line Height
+adjust-cell-height = 70%
+
+# Transparency
+background-opacity = 0.98
+background-blur = 20
+
+# Appearance
+macos-titlebar-style = hidden
+mouse-hide-while-typing = true
+resize-overlay = never
+
+# Padding
+window-padding-balance = true
+window-padding-x = 10
+window-padding-y = 10
+
+# Keybind 
+keybind = super+j=goto_split:left
+keybind = super+k=goto_split:right
+keybind = super+[=resize_split:left,30
+keybind = super+]=resize_split:right,30
+
+# Color
+background = #232a2e
+foreground = #f8f9e8
+palette = 0=#374145
+palette = 1=#f57f82
+palette = 2=#cbe3b3
+palette = 3=#f5d098
+palette = 4=#b2caed
+palette = 5=#f3c0e5
+palette = 6=#b3e3ca
+palette = 7=#96b4aa
+palette = 8=#6f8788
+palette = 9=#f57f82
+palette = 10=#cbe3b3
+palette = 11=#f5d098
+palette = 12=#b2caed
+palette = 13=#f3c0e5
+palette = 14=#b3e3ca
+palette = 15=#adc9bc
